@@ -1,0 +1,47 @@
+import { Request, Response, NextFunction } from 'express';
+import { faker } from '@faker-js/faker';
+import mongoose from 'mongoose';
+import Product from '../models/product';
+import { BadRequestError } from '../errors/customErrors';
+
+export const createOrder = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { payment, email, phone, address, total, items } = req.body;
+
+    // Проверка валидности ObjectId
+    const invalidIds = items.filter((id: string) => !mongoose.Types.ObjectId.isValid(id));
+    if (invalidIds.length > 0) {
+      return next(new BadRequestError(`Товар с id ${invalidIds[0]} не найден`));
+    }
+
+    // Проверка существования товаров
+    const products = await Product.find({ _id: { $in: items } });
+
+    if (products.length !== items.length) {
+      const foundIds = products.map((p) => p._id.toString());
+      const notFoundId = items.find((id: string) => !foundIds.includes(id));
+      return next(new BadRequestError(`Товар с id ${notFoundId} не найден`));
+    }
+
+    // Проверка, что все товары продаются
+    const noPriceProduct = products.find((p) => p.price === null || p.price === undefined);
+    if (noPriceProduct) {
+      return next(new BadRequestError(`Товар с id ${noPriceProduct._id} не продается`));
+    }
+
+    // Проверка total
+    const calculatedTotal = products.reduce((sum, product) => sum + (product.price || 0), 0);
+    if (calculatedTotal !== total) {
+      return next(new BadRequestError('Неверная сумма заказа'));
+    }
+
+    const orderId = faker.string.uuid();
+
+    res.status(200).json({
+      id: orderId,
+      total,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

@@ -18,3 +18,7 @@ node_modules
 dist
 temp
 .env
+
+# Логи
+logs/
+*.log
