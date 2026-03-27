@@ -12,7 +12,7 @@ export const createProductSchema = Joi.object({
   price: Joi.number().min(0).allow(null),
 });
 
-// Схема для обновления товара (будет использоваться в доп. части)
+// Схема для обновления товара
 export const updateProductSchema = Joi.object({
   title: Joi.string().min(2).max(30),
   image: Joi.object({

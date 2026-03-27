@@ -9,9 +9,9 @@ interface MongoError extends Error {
 
 export const errorHandler = (
   err: MongoError,
-  req: Request,
+  _req: Request,
   res: Response,
-  next: NextFunction
+  _next: NextFunction,
 ) => {
   // Ошибка celebrate
   if (err instanceof CelebrateError) {
@@ -40,5 +40,7 @@ export const errorHandler = (
   const statusCode = (err as any).statusCode || 500;
   const message = err.message || 'Внутренняя ошибка сервера';
 
-  res.status(statusCode).json({ message });
+  return res.status(statusCode).json({ message });
 };
+
+export default errorHandler;

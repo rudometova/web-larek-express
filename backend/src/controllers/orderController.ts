@@ -2,11 +2,13 @@ import { Request, Response, NextFunction } from 'express';
 import { faker } from '@faker-js/faker';
 import mongoose from 'mongoose';
 import Product from '../models/product';
-import { BadRequestError } from '../errors/customErrors';
+import { BadRequestError } from '../errors';
 
 export const createOrder = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { payment, email, phone, address, total, items } = req.body;
+    const {
+      _payment, _email, _phone, _address, total, items,
+    } = req.body;
 
     // Проверка валидности ObjectId
     const invalidIds = items.filter((id: string) => !mongoose.Types.ObjectId.isValid(id));
@@ -37,11 +39,13 @@ export const createOrder = async (req: Request, res: Response, next: NextFunctio
 
     const orderId = faker.string.uuid();
 
-    res.status(200).json({
+    return res.status(200).json({
       id: orderId,
       total,
     });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
+
+export default createOrder;

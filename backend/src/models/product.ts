@@ -51,7 +51,7 @@ const productSchema = new Schema<IProduct>({
   price: {
     type: Number,
     default: null,
-    min: [0, 'Цена не может быть отрицательной'],
+    min: [0, 'Цена не может быть <0'],
   },
 }, {
   versionKey: false,

@@ -22,3 +22,7 @@ temp
 # Логи
 logs/
 *.log
+
+# Загруженные файлы
+uploads/
+temp/

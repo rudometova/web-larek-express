@@ -8,3 +8,5 @@ export const createOrderSchema = Joi.object({
   total: Joi.number().required(),
   items: Joi.array().items(Joi.string().required()).min(1).required(),
 });
+
+export default createOrderSchema;
