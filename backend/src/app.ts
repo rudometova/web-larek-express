@@ -26,7 +26,7 @@ app.use(cookieParser());
 app.use(requestLogger);
 
 // Раздача статических файлов
-app.use('/images', express.static(path.join(__dirname, '../public/images')));
+app.use('/images', express.static(path.join(__dirname, 'public/images')));
 
 // Подключение к MongoDB
 mongoose.connect(DB_ADDRESS)

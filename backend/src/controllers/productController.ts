@@ -6,7 +6,7 @@ import { BadRequestError, ConflictError, NotFoundError } from '../errors';
 
 // Папки для файлов
 const tempDir = path.join(__dirname, '../../uploads/temp');
-const imagesDir = path.join(__dirname, '../../public/images');
+const imagesDir = path.join(__dirname, '../public/images');
 
 // Вспомогательная функция для перемещения файла из временной папки в постоянную
 const moveImageFile = async (tempFileName: string): Promise<string> => {
