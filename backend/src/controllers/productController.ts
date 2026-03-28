@@ -2,11 +2,23 @@ import { Request, Response, NextFunction } from 'express';
 import path from 'path';
 import fs from 'fs-extra';
 import Product from '../models/product';
-import { BadRequestError, ConflictError, NotFoundError } from '../errors';
+import { ConflictError, NotFoundError } from '../errors';
+import { HttpStatus } from '../constants/httpStatus';
 
 // Папки для файлов
 const tempDir = path.join(__dirname, '../../uploads/temp');
 const imagesDir = path.join(__dirname, '../public/images');
+
+// Тип для ошибки MongoDB с дубликатом
+interface MongoDuplicateKeyError extends Error {
+  code: number;
+  keyPattern: Record<string, number>;
+  keyValue: Record<string, unknown>;
+}
+
+// Проверка, является ли ошибка дубликатом ключа MongoDB
+const isMongoDuplicateKeyError = (error: unknown): error is MongoDuplicateKeyError => error
+instanceof Error && (error as MongoDuplicateKeyError).code === 11000;
 
 // Вспомогательная функция для перемещения файла из временной папки в постоянную
 const moveImageFile = async (tempFileName: string): Promise<string> => {
@@ -30,7 +42,7 @@ const moveImageFile = async (tempFileName: string): Promise<string> => {
 export const getProducts = (_req: Request, res: Response, next: NextFunction) => {
   Product.find({})
     .then((products) => {
-      res.status(200).json({
+      res.status(HttpStatus.Ok).json({
         items: products,
         total: products.length,
       });
@@ -44,10 +56,6 @@ export const createProduct = async (req: Request, res: Response, next: NextFunct
     const {
       title, image, category, description, price,
     } = req.body;
-
-    if (!title || !image || !category) {
-      return next(new BadRequestError('Обязательные поля: title, image, category'));
-    }
 
     let finalImage = image;
 
@@ -74,9 +82,9 @@ export const createProduct = async (req: Request, res: Response, next: NextFunct
       price: price !== undefined ? price : null,
     });
 
-    return res.status(201).json(product);
+    return res.status(HttpStatus.Created).json(product);
   } catch (error) {
-    if (error instanceof Error && (error as any).code === 11000) {
+    if (isMongoDuplicateKeyError(error)) {
       return next(new ConflictError('Товар с таким названием уже существует'));
     }
     return next(error);
@@ -130,9 +138,9 @@ export const updateProduct = async (req: Request, res: Response, next: NextFunct
     }
 
     await product.save();
-    return res.json(product);
+    return res.status(HttpStatus.Ok).json(product);
   } catch (error) {
-    if (error instanceof Error && (error as any).code === 11000) {
+    if (isMongoDuplicateKeyError(error)) {
       return next(new ConflictError('Товар с таким названием уже существует'));
     }
     return next(error);
@@ -158,7 +166,7 @@ export const deleteProduct = async (req: Request, res: Response, next: NextFunct
     }
 
     await product.deleteOne();
-    return res.json(product);
+    return res.status(HttpStatus.Ok).json(product);
   } catch (error) {
     return next(error);
   }

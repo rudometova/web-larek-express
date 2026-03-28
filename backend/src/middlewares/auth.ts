@@ -4,7 +4,6 @@ import { UnauthorizedError } from '../errors';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'super-strong-secret';
 
-// Расширяем тип Request
 declare global {
   namespace Express {
     interface Request {

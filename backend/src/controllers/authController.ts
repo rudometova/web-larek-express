@@ -8,6 +8,7 @@ import {
   UnauthorizedError,
   NotFoundError,
 } from '../errors';
+import { HttpStatus } from '../constants/httpStatus';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'super-strong-secret';
 const ACCESS_TOKEN_EXPIRY = process.env.AUTH_ACCESS_TOKEN_EXPIRY || '10m';
@@ -64,7 +65,7 @@ export const register = async (
       path: '/',
     });
 
-    res.status(201).json({
+    res.status(HttpStatus.Created).json({
       success: true,
       user: {
         id: user._id,
@@ -113,7 +114,7 @@ export const login = async (
       path: '/',
     });
 
-    res.json({
+    res.status(HttpStatus.Ok).json({
       success: true,
       user: {
         id: user._id,
@@ -140,7 +141,7 @@ export const getCurrentUser = async (
       return;
     }
 
-    res.json({
+    res.status(HttpStatus.Ok).json({
       success: true,
       user: {
         id: user._id,
@@ -201,7 +202,7 @@ export const refreshAccessToken = async (
       path: '/',
     });
 
-    res.json({
+    res.status(HttpStatus.Ok).json({
       success: true,
       user: {
         id: user._id,
@@ -254,7 +255,7 @@ export const logout = async (
       path: '/',
     });
 
-    res.json({ success: true });
+    res.status(HttpStatus.Ok).json({ success: true });
   } catch (error) {
     next(error);
   }

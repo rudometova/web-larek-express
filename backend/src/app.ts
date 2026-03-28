@@ -3,19 +3,20 @@ import cors from 'cors';
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import path from 'path';
-import cookieParser from 'cookie-parser'; // ← перенести выше
+import cookieParser from 'cookie-parser';
 import { requestLogger, errorLogger } from './middlewares/logger';
 import { errorHandler } from './middlewares/errorHandler';
-import productRoutes from './routes/productRoutes';
-import orderRoutes from './routes/orderRoutes';
-import authRoutes from './routes/authRoutes';
-import uploadRoutes from './routes/uploadRoutes';
+import routes from './routes';
 
 dotenv.config();
 
 const { PORT = 3000, DB_ADDRESS = 'mongodb://127.0.0.1:27017/weblarek' } = process.env;
 
 const app = express();
+
+interface CustomError extends Error {
+  statusCode?: number;
+}
 
 app.use(cors());
 app.use(express.json());
@@ -28,27 +29,13 @@ app.use(requestLogger);
 // Раздача статических файлов
 app.use('/images', express.static(path.join(__dirname, 'public/images')));
 
-// Подключение к MongoDB
-mongoose.connect(DB_ADDRESS)
-  .then(() => {
-    // eslint-disable-next-line no-console
-    console.log('✅ Подключено к MongoDB');
-  })
-  .catch((err) => {
-    // eslint-disable-next-line no-console
-    console.error('❌ Ошибка подключения к MongoDB:', err);
-  });
-
-// Роуты
-app.use('/product', productRoutes);
-app.use('/order', orderRoutes);
-app.use('/auth', authRoutes);
-app.use('/upload', uploadRoutes);
+// Централизованные маршруты
+app.use('/', routes);
 
 // Обработка несуществующих маршрутов (404)
 app.use((_req, _res, next) => {
-  const error = new Error('Маршрут не найден');
-  (error as any).statusCode = 404;
+  const error: CustomError = new Error('Маршрут не найден');
+  error.statusCode = 404;
   next(error);
 });
 
@@ -58,8 +45,18 @@ app.use(errorLogger);
 // Централизованный обработчик ошибок
 app.use(errorHandler);
 
-// Запуск сервера
-app.listen(PORT, () => {
-  // eslint-disable-next-line no-console
-  console.log(`🚀 Сервер запущен на http://localhost:${PORT}`);
-});
+// Подключение к MongoDB и запуск сервера
+mongoose.connect(DB_ADDRESS)
+  .then(() => {
+    // eslint-disable-next-line no-console
+    console.log('✅ Подключено к MongoDB');
+    app.listen(PORT, () => {
+      // eslint-disable-next-line no-console
+      console.log(`🚀 Сервер запущен на http://localhost:${PORT}`);
+    });
+  })
+  .catch((error) => {
+    // eslint-disable-next-line no-console
+    console.error('❌ Ошибка подключения к MongoDB:', error);
+    process.exit(1);
+  });
